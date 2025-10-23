@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>Calculadora Riesgo — DAX</title>
+<style>
+  :root{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0}
+  body{margin:0;background:#0b0b0c;color:#e9e9eb;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;box-sizing:border-box}
+  .card{width:100%;max-width:520px;background:linear-gradient(180deg,#0f1720,#071024);border-radius:14px;padding:22px;box-shadow:0 8px 30px rgba(2,6,23,.6)}
+  h1{margin:0 0 8px;font-size:20px}
+  p.lead{margin:0 0 18px;color:#9aa4b2;font-size:13px}
+  label{display:block;font-size:12px;color:#9aa4b2;margin-top:12px}
+  input[type="text"]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,.04);background:rgba(255,255,255,.02);color:inherit;font-size:15px;box-sizing:border-box}
+  .result{margin-top:16px;padding:14px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.03)}
+  .big{font-size:20px;font-weight:700}
+  .small{font-size:13px;color:#9aa4b2}
+  button{margin-top:12px;width:100%;padding:14px;border-radius:8px;border:0;cursor:pointer;font-weight:700;font-size:15px}
+  #calcBtn{background:#2dd4bf;color:#022}
+  #resetBtn{background:#334155;color:#e9e9eb}
+  footer{margin-top:14px;font-size:12px;color:#7b8791}
+  .note{background:rgba(45,212,191,.06);color:#9ff3e8;padding:8px;border-radius:8px;margin-top:12px;font-size:13px}
+  .small-muted{font-size:12px;color:#9aa4b2;margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Calculadora de lotaje — DAX</h1>
+    <p class="lead">Introduce tu balance, % de riesgo y stop loss en puntos. Usa punto o coma decimal (ej. 0.5 o 0,5).</p>
+
+    <label for="balance">Balance de cuenta (€)</label>
+    <input id="balance" type="text" value="10222">
+
+    <label for="risk">Riesgo (%)</label>
+    <input id="risk" type="text" value="0,5">
+
+    <label for="stop">Stop Loss (puntos)</label>
+    <input id="stop" type="text" value="105">
+
+    <button id="calcBtn">💰 CALCULAR</button>
+    <button id="resetBtn">🔄 RESET</button>
+
+    <div class="result" id="resultBox" aria-live="polite">
+      <div class="small">Riesgo en €</div>
+      <div id="riskEur" class="big">-</div>
+      <div class="small">Lotaje recomendado</div>
+      <div id="lot" class="big">-</div>
+      <div class="small-muted">Se recomienda redondear a 2 decimales (ej. 0.49)</div>
+    </div>
+
+    <div class="note">
+      Nota: Esta calculadora asume <strong>1 lote = 1 € por punto</strong> en el DAX (CFD estándar).
+    </div>
+
+    <footer>
+      Guardar en pantalla de inicio: toca el menú del navegador → "Añadir a pantalla de inicio".
+    </footer>
+  </div>
+
+<script>
+function parseNumber(val){
+  if(!val) return 0;
+  val = val.toString().replace(',', '.'); // Reemplaza coma por punto
+  return parseFloat(val);
+}
+
+function fmt(n, dp=2){
+  return Number(n).toLocaleString('es-ES', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+}
+
+function calculate(){
+  const balance = parseNumber(document.getElementById('balance').value);
+  const riskPct = parseNumber(document.getElementById('risk').value);
+  const stop = parseNumber(document.getElementById('stop').value);
+
+  const riskEurEl = document.getElementById('riskEur');
+  const lotEl = document.getElementById('lot');
+
+  if(balance <= 0 || riskPct <= 0 || stop <= 0){
+    riskEurEl.textContent = '-';
+    lotEl.textContent = '-';
+    return;
+  }
+
+  const riskEur = balance * (riskPct / 100);
+  const valuePerPoint = riskEur / stop;
+  const lotRounded = Math.floor(valuePerPoint * 100) / 100;
+
+  riskEurEl.textContent = fmt(riskEur, 2) + ' €';
+  lotEl.textContent = fmt(lotRounded, 2) + ' lotes';
+}
+
+document.getElementById('calcBtn').addEventListener('click', calculate);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('balance').value = '';
+  document.getElementById('risk').value = '';
+  document.getElementById('stop').value = '';
+  document.getElementById('riskEur').textContent = '-';
+  document.getElementById('lot').textContent = '-';
+});
+</script>
+</body>
+</html>
